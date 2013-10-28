@@ -27,7 +27,7 @@ Devices may either have mandatory or optional termination. Mandatory termination
 
 # Power
 
-Power is supplied to attached uCAN devices through pins 4 & 5 (VCC) and 7 & 8 (GND). These pairs of pins each terminate a twisted pair in standard ethernet (T568) cabling, so accidental attachment to a port with magnetics such as Ethernet will not cause a short. Power is not optional; all uCAN devices can expect to have power supplied over the same connector as the network.
+Power is supplied to attached uCAN devices through pins 4 & 5 (VCC) and 7 & 8 (GND). Each pair of pins must be connected together. These pairs of pins each terminate a twisted pair in standard ethernet (T568) cabling, so accidental attachment to a port with magnetics such as Ethernet will not cause a short. Power is not optional; all uCAN devices can expect to have power supplied over the same connector as the network.
 
 A uCAN power injector supplies the power to attached devices. A power injector is always a mandatory termination device. Power must be supplied as DC, between 12 and 24 volts; all uCAN devices should function correctly within this entire range, though they may opt to provide the line supply in a user-accessible fashion, in which case it is up to the user to ensure the correct voltage is used.
 
