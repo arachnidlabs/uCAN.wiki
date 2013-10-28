@@ -4,9 +4,9 @@ uCAN follows an abbreviated OSI system architecture. Wherever possible, existing
 
 The uCAN protocol layers are specified below, from lowest to highest.
 
-1. [Physical layer]: CAN bus ISO 11898-2:2003; RJ45 & CAT5 UTP for power and data
+1. [Physical layer](Physical layer): CAN bus ISO 11898-2:2003; RJ45 & CAT5 UTP for power and data
 2. Data link layer: CAN bus ISO 11898-1
-3. [Network layer]: uCAN Network Layer
+3. [Network layer](Network layer): uCAN Network Layer
 4. Transport layer: Not defined; uCAN is local-link only
 5. Session layer: TBD
 6. [Presentation layer](uCAN API): uCAN API
