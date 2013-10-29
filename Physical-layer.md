@@ -25,11 +25,15 @@ Termination is accomplished using split-termination: each terminating device has
 
 Devices may either have mandatory or optional termination. Mandatory termination devices have only one RJ45 port, and include a permanent split termination network. Examples of this include a CAN bus hub or a power injector. Optional termination devices have two RJ45 ports, connected in parallel, with a split termination network that can be enabled or disabled by a user through the use of jumpers or a switch.
 
+Unused pins (3 and 6) should be forwarded from one jack to matching pins on the other jack.
+
 # Power
 
 Power is supplied to attached uCAN devices through pins 4 & 5 (VCC) and 7 & 8 (GND). Each pair of pins must be connected together. These pairs of pins each terminate a twisted pair in standard ethernet (T568) cabling, so accidental attachment to a port with magnetics such as Ethernet will not cause a short. Power is not optional; all uCAN devices can expect to have power supplied over the same connector as the network.
 
 A uCAN power injector supplies the power to attached devices. A power injector is always a mandatory termination device. Power must be supplied as DC, between 12 and 24 volts; all uCAN devices should function correctly within this entire range, though they may opt to provide the line supply in a user-accessible fashion, in which case it is up to the user to ensure the correct voltage is used.
+
+uCAN devices should incorporate reverse power protection in case a crossover cable is accidentally attached. They need not operate in this situation, but they should avoid serious issues such as short circuiting the power supply.
 
 Cabling limitations mean that no more than approximately 1 amp should be supplied over the two pairs used for power; this means that at 24 volts, a little under 24 watts (after line losses) is available to all uCAN devices on a connection. The use of a CAN hub, which can provide power separately to each connection, can increase this to a per-branch limit rather than a network-wide limit.
 
