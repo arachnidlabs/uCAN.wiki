@@ -13,7 +13,7 @@ The address 255 is reserved as a broadcast identifier.
 The 29 bit extended message ID is broken into fields:
 
 * Priority (2 bits) 
-* Protocol ID (2 bits) 
+* Protocol ID (4 bits) 
 * Broadcast (1 bit)
 * Subfields (14 bits) 
 * Sender (8 bits)
