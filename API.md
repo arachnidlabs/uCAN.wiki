@@ -1,8 +1,8 @@
 # Overview
 This document describes a recommended structure for the uCAN API. Implementations should adhere to this API as closely as possible, while making allowances for the requirements and idioms of the target language and platform.
 
-# Low Level Protocol
-These APIs form the low level protocol, intended to provide a simple abstraction layer on which to build implementations of the uCAN network layer protocols. Implementation of this interface is optional, but recommended
+# Low Level API
+These APIs form the low level API, intended to provide a simple abstraction layer on which to build implementations of the uCAN network layer protocols. This section is provided as an example of a minimal low-level API that higher level protocols can easily build on.
 
 ## MessageId object
 The MessageId is a struct with the following format:
@@ -33,3 +33,25 @@ The handler function should have the signature:
 
 ### void receive()
 Checks for and processes any incoming messages. This function should be called regularly to ensure messages are handled in a timely fashion. Platforms that provide a means to automatically handle incoming messages - such as with callbacks from the underlying bus - may omit this function.
+
+# High Level API
+The high level API implements functions typically called directly by user code, which in turn rely on lower-level functions.
+
+High level API functions may be implemented on the Bus object (where it exists), or on separate protocol classes that are passed a Bus object in their constructors.
+
+## YARP protocol
+All APIs must support the YARP protocol.
+
+Address query messages must be handled internally and automatically, by generating an appropriate query response. Likewise, address assignment messages must be handled automatically by changing the node address immediately.
+
+### void ping(unsigned int node_id)
+Sends a ping message to the specified node ID.
+
+### void register_pong_handler(function handler)
+Registers a function to be called when a ping response message is received. The handler function should be of the form `void handler(unsigned int node_id, unsigned int hardware_id)`. The new handler function replaces any previously registered function. Note that ping response messages may be received even in the absence of any prior ping message; this handler will be called for any ping response message seen on the entire uCAN network.
+
+### void register_address_change_handler(function handler)
+Registers a function to be called when this node's address changes. The handler function should be of the form `void handler(unsigned int new_node_id)`. The new handler function replaces any previously registered function.
+
+### void set_node_address(unsigned int node_id, unsigned int hardware_id)
+This optional function sends a message informing another node that it must change address to the provided address.
