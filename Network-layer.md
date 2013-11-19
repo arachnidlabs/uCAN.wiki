@@ -9,37 +9,38 @@ This is the network management and address assignment protocol. All nodes must i
 YARP divides up the 6 bit unicast protocol-data field as follows:
 
  * Query - 1 bit
+ * Response - 1 bit
  * Reserved - 5 bits
 
-YARP presently defines two messages, address query and address assignment.
+YARP presently defines four messages, address query, address query response, address request, and address assignment.
 
 ### Address Query
 
-An address query message has the Query bit set and all other bits unset. Three types of query message are supported: Hardware ID query, Node ID query, and query response.
+An address query message has the Query bit set and all other bits unset. Two types of query message are supported: Hardware ID query and Node ID query.
 
 A Hardware ID query has the recipient address field of the message set to 255 (broadcast), and a 48 bit hardware ID as the body of the message. If a node with a matching hardware ID exists on the network, it must respond with a matching address query response message.
 
 A node ID query has the recipient address field of the message set to the target Node ID, and no message body. If a node with a matching node ID exists on the network, it must respond with a matching address query response message. A broadcast node ID query is also valid, with no payload and the recipient ID set to 255.
 
-A query response has both a valid recipient ID and a hardware ID in the body of the message. When a node sees a query message with recipient ID 255, or with its recipient ID and no body, it must respond with a query response. A query response can be distinguished from a node ID or hardware ID query because only a query response has both a non-broadcast node ID and a body containing a hardware ID.
+### Address query response
 
-Pseudocode for decoding the type of an address query message can be written like this:
+A query response message has both the query and response bits set to 1, and all reserved bits set to 0. A query response specifies the broadcast recipient ID (255) regardless of which node sent the query, and a hardware ID in the body of the message. When a node sees a query message with its recipient ID and no body, or with a broadcast recipient ID and its hardware ID in the body, it must respond with a query response.
 
-    if len(message.body) == 0:
-      # Node ID query
-    elif message.recipient_address == 0xFF:
-      # Hardware address query
-    else:
-      # Query response
+Nodes may emit query response messages without a prior query message being received; all nodes must do this at least once when they first start up.
+
+### Address Assignment Request
+
+An address assignment request has the query bit, response bit, and all reserved bits unset. The recipient address is always the broadcast address (255). The body of the address assignment request message consists of the 6-byte hardware ID of the current node. The sender ID is set to the node's current node ID if it has one, and 255 otherwise.
+
+Implementing address assignment requests is optional. An address assignment node may issue address assignment messages without first receiving a request, and the targeted node must honour those messages.
 
 ### Address Assignment
+An address assignment message has the query bit unset, the response bit set, and all reserved bits unset. The recipient address of an address assignment message is the current node ID of the node if it is known, or the broadcast address if it does not have one. . The body of an address assignment message consists of:
 
-An address assignment message has the Query bit unset, and all reserved bits likewise unset. The recipient address of an address assignment message is always the broadcast address (255). The body of an address assignment message consists of:
-
- - Node ID (1 byte)
  - Hardware ID (6 bytes)
+ - Node ID (1 byte)
 
-When a node receives an address assignment message containing its hardware ID, it must immediately update its node ID to the provided ID.
+When a node receives an address assignment message containing its hardware ID and addressed to either its node ID or the broadcast address, it must immediately update its node ID to the provided ID.
 
 ## xx - uCAN UDP - Datagrams
 
