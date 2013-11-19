@@ -6,7 +6,18 @@ uCAN defines its own protocol based on CAN extended frames. Only extended frames
 
 Every node has a unique 8 bit address on a local network. Addresses can be assigned centrally, or autodiscovered on first connect by a node. This is governed by an ARP-type protocol, described as part of the [network layer](Network layer).
 
-The address 255 is reserved as a broadcast identifier.
+Address 0 is reserved for the node in charge of YARP centralised address assignment, if one exists.
+Addresses 1-127 are reserved for allocation by the YARP address assignment node.
+Addresses 128-254 are 'self assignment' IDs; any node may assign itself an ID in this range.
+Address 255 is the 'broadcast' address.
+
+# Hardware Addresses
+
+Each node also has a globally unique 48-bit hardware address. Much like ethernet MAC addresses, hardware addresses should be globally unique across all uCAN nodes everywhere.
+
+Hardware addresses consist of a 24 bit Private Enterprise Number, followed by a 24 bit device ID. The Private Enterprise Number is assigned by IANA; PENs can be applied for [here](http://pen.iana.org/pen/PenApplication.page) free of charge. The device ID is assigned by the owner of the PEN; it is up to the owner of the PEN to ensure there are no duplicate node IDs.
+
+The PEN 0xFFFFFF is reserved in uCAN as a testing ID; nodes may use this PEN for testing purposes on local networks, but no node should be shipped or provided externally using this PEN.
 
 # Message ID
 
