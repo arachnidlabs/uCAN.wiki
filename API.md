@@ -6,6 +6,7 @@ These APIs form the low level protocol, intended to provide a simple abstraction
 
 ## MessageId object
 The MessageId is a struct with the following format:
+
     priority unsigned int : 2;
     protocol_id unsigned int : 4;
     broadcast unsigned int : 1;
