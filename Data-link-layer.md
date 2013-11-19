@@ -6,10 +6,10 @@ uCAN defines its own protocol based on CAN extended frames. Only extended frames
 
 Every node has a unique 8 bit address on a local network. Addresses can be assigned centrally, or autodiscovered on first connect by a node. This is governed by an ARP-type protocol, described as part of the [network layer](Network layer).
 
-Address 0 is reserved for the node in charge of YARP centralised address assignment, if one exists.
-Addresses 1-127 are reserved for allocation by the YARP address assignment node.
-Addresses 128-254 are 'self assignment' IDs; any node may assign itself an ID in this range.
-Address 255 is the 'broadcast' address.
+ * Address 0 is reserved for the node in charge of YARP centralised address assignment, if one exists.
+ * Addresses 1-127 are reserved for allocation by the YARP address assignment node.
+ * Addresses 128-254 are 'self assignment' IDs; any node may assign itself an ID in this range.
+ * Address 255 is the 'broadcast' address.
 
 # Hardware Addresses
 
