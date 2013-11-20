@@ -18,20 +18,23 @@ Body:
     |Node ID        | Hardware Address                                                                              |
     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
  
-Q=1 R=0 is "Address Query".
+### Q=1 R=0: "Address Query".
  
 When a node sees a query message with its recipient ID and a zero hardware address, or with a broadcast recipient ID and its hardware ID in the body, it MUST respond with a query response.
  
-Q=1 R=1 is "Address query response"
+### Q=1 R=1: "Address query response"
  
 This is similar to the message above, but with both the hardware address and node address filled in.  A node SHOULD send an address query response when it acquires a new address.
  
-Q=0 R=1 is "Address Assignment"
+### Q=0 R=1: "Address Assignment"
  
 This is similar to the address query response, except that it assigns a nodeid to a hardwareid.  This can be used to provide static addresses.
  
-Q=0 R=0 is invalid.  Implementations should ignore these messages.
- 
+### Q=0 R=0: invalid.
+
+Implementations should ignore these messages.
+
+### Address assignment procedure 
 Step 1: Implementations are encouraged, on startup to send an "Address Query" with their hardware address, and a broadcast recipient ID.  If they get an "Address Assignment" reply, they should use that address and goto step 4.
  
 Step 2: If they don't get a response after at least 1000ms, then they should send a query for the last 7 bits of their hardware address.  If there is no reply after at least 1000ms, they should use that address and goto step 4.
