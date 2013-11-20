@@ -6,41 +6,42 @@ As described in the [data link layer](Data link layer) specification, uCAN defin
 ## 0 - YARP - Network management
 This is the network management and address assignment protocol. All nodes must implement this protocol; all other protocols are optional.
 
-YARP divides up the 6 bit unicast protocol-data field as follows:
+Message ID subfield:
 
- * Query - 1 bit
- * Response - 1 bit
- * Reserved - 5 bits
+    +-+-+-+-+-+-+-+
+    |Q|R|Reserved |
+    +-+-+-+-+-+-+-+
+ 
+Body:
 
-YARP presently defines four messages, address query, address query response, address request, and address assignment.
-
-### Address Query
-
-An address query message has the Query bit set and all other bits unset. Two types of query message are supported: Hardware ID query and Node ID query.
-
-A Hardware ID query has the recipient address field of the message set to 255 (broadcast), and a 48 bit hardware ID as the body of the message. If a node with a matching hardware ID exists on the network, it must respond with a matching address query response message.
-
-A node ID query has the recipient address field of the message set to the target Node ID, and no message body. If a node with a matching node ID exists on the network, it must respond with a matching address query response message. A broadcast node ID query is also valid, with no payload and the recipient ID set to 255.
-
-### Address query response
-
-A query response message has both the query and response bits set to 1, and all reserved bits set to 0. A query response specifies the broadcast recipient ID (255) regardless of which node sent the query, and a hardware ID in the body of the message. When a node sees a query message with its recipient ID and no body, or with a broadcast recipient ID and its hardware ID in the body, it must respond with a query response.
-
-Nodes may emit query response messages without a prior query message being received; all nodes must do this at least once when they first start up.
-
-### Address Assignment Request
-
-An address assignment request has the query bit, response bit, and all reserved bits unset. The recipient address is always the broadcast address (255). The body of the address assignment request message consists of the 6-byte hardware ID of the current node. The sender ID is set to the node's current node ID if it has one, and 255 otherwise.
-
-Implementing address assignment requests is optional. An address assignment node may issue address assignment messages without first receiving a request, and the targeted node must honour those messages.
-
-### Address Assignment
-An address assignment message has the query bit unset, the response bit set, and all reserved bits unset. The recipient address of an address assignment message is the current node ID of the node if it is known, or the broadcast address if it does not have one. . The body of an address assignment message consists of:
-
- - Hardware ID (6 bytes)
- - Node ID (1 byte)
-
-When a node receives an address assignment message containing its hardware ID and addressed to either its node ID or the broadcast address, it must immediately update its node ID to the provided ID.
+    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+    |Node ID        | Hardware Address                                                                              |
+    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+ 
+Q=1 R=0 is "Address Query".
+ 
+When a node sees a query message with its recipient ID and a zero hardware address, or with a broadcast recipient ID and its hardware ID in the body, it MUST respond with a query response.
+ 
+Q=1 R=1 is "Address query response"
+ 
+This is similar to the message above, but with both the hardware address and node address filled in.  A node SHOULD send an address query response when it acquires a new address.
+ 
+Q=0 R=1 is "Address Assignment"
+ 
+This is similar to the address query response, except that it assigns a nodeid to a hardwareid.  This can be used to provide static addresses.
+ 
+Q=0 R=0 is invalid.  Implementations should ignore these messages.
+ 
+Step 1: Implementations are encouraged, on startup to send an "Address Query" with their hardware address, and a broadcast recipient ID.  If they get an "Address Assignment" reply, they should use that address and goto step 4.
+ 
+Step 2: If they don't get a response after at least 1000ms, then they should send a query for the last 7 bits of their hardware address.  If there is no reply after at least 1000ms, they should use that address and goto step 4.
+ 
+Step 3: If they do get a reply, then they should increment their address by one modulo 0x7F, and send a query.  If there is no reply after at least 1000ms, they should use that node address and goto step 4, else they should goto step 3.
+ 
+Step 4: They should assign themselves this address, and send a "Address query response" packet, "claiming" that address.
+ 
+A nodeid can have multiple hardware addresses.  Only one hardware address is necessary for each node.
+If a node wants to statically assign an address, it SHOULD set the 7th bit of the nodeid.
 
 ## xx - uCAN UDP - Datagrams
 
