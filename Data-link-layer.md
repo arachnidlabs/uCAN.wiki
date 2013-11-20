@@ -17,15 +17,23 @@ Each node also has a globally unique 48-bit hardware address. Much like ethernet
 
 Hardware addresses consist of a 24 bit Private Enterprise Number, followed by a 24 bit device ID. The Private Enterprise Number is assigned by IANA; PENs can be applied for [here](http://pen.iana.org/pen/PenApplication.page) free of charge. The device ID is assigned by the owner of the PEN; it is up to the owner of the PEN to ensure there are no duplicate node IDs.
 
+    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+    | PEN                                           | Device ID                                     |
+    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+
 The PEN 0xFFFFFF is reserved in uCAN as a testing ID; nodes may use this PEN for testing purposes on local networks, but no node should be shipped or provided externally using this PEN.
 
 # Message ID
 
 The 29 bit extended message ID is broken into fields:
 
-* Priority (2 bits) 
-* Protocol ID (4 bits) 
-* Broadcast (1 bit)
+    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+    |Pri| Proto |B|Subfields                  |Sender         |
+    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+
+* Pri: Priority (2 bits) 
+* Prot: Protocol ID (4 bits) 
+* B: Broadcast (1 bit)
 * Subfields (14 bits) 
 * Sender (8 bits)
 
@@ -44,10 +52,20 @@ uCAN defines a number of different [network layer](Network layer) protocols. The
 
 A broadcast protocol is used entirely to send broadcast messages. One example of this is the event protocol, which sends event notifications to all listening nodes. Broadcast protocols have the broadcast bit set to 1, and may use the entire subfield field for protocol-specific data.
 
+Broadcast subfield:
+
+    |-+-+-+-+-+-+-+-+-+-+-+-+-+-|
+    | Protocol data             |
+    |-+-+-+-+-+-+-+-+-+-+-+-+-+-|
+
 A unicast protocol can send either unicast or broadcast messages. Examples of this include the network management (YARP) and datagram protocols. Unicast protocols have the broadcast bit set to 0, and the subfield field is divided up as follows:
 
- * Protocol data (6 bits)
- * Recipient address (8 bits)
+    |-+-+-+-+-+-+-+-+-+-+-+-+-+-|
+    | Protocol  | Rcpt Address  |
+    |-+-+-+-+-+-+-+-+-+-+-+-+-+-|    
+
+ * Protocol: Protocol data (6 bits)
+ * Rcpt Address: Recipient address (8 bits)
 
 In the event that a unicast protocol message should be received by all nodes, the recipient address is set to 255.
 
