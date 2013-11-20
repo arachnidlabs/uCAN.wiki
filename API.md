@@ -24,8 +24,8 @@ Constructs a Bus object given a 48-bit hardware ID and 8-bit node ID. Platform-s
 ### void send(MessageId id, byte[] message)
 Transmits a uCAN message on the bus.
 
-### void register_handler(MessageId mask, MessageId filter, function handler)
-Registers a handler function, which will be called whenever a message matching the provided mask and filter is received.
+### void register_handler(int broadcast, int protocol, function handler)
+Registers a handler function, which will be called whenever a message for the specified protocol is received.
 
 The handler function should have the signature:
 
