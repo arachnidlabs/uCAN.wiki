@@ -8,10 +8,14 @@ This is the network management and address assignment protocol. All nodes must i
 
 Message ID subfield:
 
-    +-+-+-+-+-+-+-+
-    |Q|R|Reserved |
-    +-+-+-+-+-+-+-+
- 
+    +-+-+-+-+-+-+-+-+
+    |Q|R|H|Reserved |
+    +-+-+-+-+-+-+-+-+
+
+Q: Query
+R: Response
+H: Contains Hardware ID
+
 Body:
 
     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -20,16 +24,16 @@ Body:
  
 ### Q=1 R=0: "Address Query".
  
-When a node sees a query message with its recipient ID and a zero hardware address, or with a broadcast recipient ID and its hardware ID in the body, it MUST respond with a query response.
+When a node sees a query message with its recipient ID and a zero hardware address, or with a broadcast recipient ID and its hardware ID in the body, it MUST respond with a query response. The H bit is set iff the message contains a hardware ID.
  
-### Q=1 R=1: "Address query response"
+### Q=1 R=1 H=1: "Address query response"
  
 This is similar to the message above, but with both the hardware address and node address filled in.  A node SHOULD send an address query response when it acquires a new address.
  
-### Q=0 R=1: "Address Assignment"
+### Q=0 R=1 H=1: "Address Assignment"
  
 This is similar to the address query response, except that it assigns a nodeid to a hardwareid.  This can be used to provide static addresses.
- 
+
 ### Q=0 R=0: invalid.
 
 Implementations should ignore these messages.
