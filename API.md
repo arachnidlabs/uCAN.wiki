@@ -15,10 +15,15 @@ The MessageId is a struct with the following format:
 
 Optionally, the MessageId may be represented as a union of broadcast and unicast ID structures.
 
+## HardwareID object
+The HardwareId is a struct encapsulating the 6 bytes of a hardware ID:
+
+    address unsigned byte[6];
+
 ## Bus object
 The Bus object encapsulates all access to the CAN bus.
 
-### Bus(unsigned int hardware_id, unsigned int node_id)
+### Bus(HardwareId hardware_id, unsigned int node_id)
 Constructs a Bus object given a 48-bit hardware ID and 8-bit node ID. Platform-specific parameters (bus identifier, etc) may additionally be required.
 
 ### void send(MessageId id, byte[] message)
@@ -34,6 +39,8 @@ The handler function should have the signature:
 ### void receive()
 Checks for and processes any incoming messages. This function should be called regularly to ensure messages are handled in a timely fashion. Platforms that provide a means to automatically handle incoming messages - such as with callbacks from the underlying bus - may omit this function.
 
+receive() should return a boolean indicating if any messages were processed.
+
 # High Level API
 The high level API implements functions typically called directly by user code, which in turn rely on lower-level functions.
 
@@ -47,11 +54,14 @@ Address query messages must be handled internally and automatically, by generati
 ### void ping(unsigned int node_id)
 Sends a ping message to the specified node ID.
 
+### void pingHardwareID(HardwareID hardware_id)
+Sends a ping message to the specified hardware ID.
+
 ### void register_pong_handler(function handler)
-Registers a function to be called when a ping response message is received. The handler function should be of the form `void handler(unsigned int node_id, unsigned int hardware_id)`. The new handler function replaces any previously registered function. Note that ping response messages may be received even in the absence of any prior ping message; this handler will be called for any ping response message seen on the entire uCAN network.
+Registers a function to be called when a ping response message is received. The handler function should be of the form `void handler(HardwareID hardware_id, unsigned int node_id)`. The new handler function replaces any previously registered function. Note that ping response messages may be received even in the absence of any prior ping message; this handler will be called for any ping response message seen on the entire uCAN network.
 
 ### void register_address_change_handler(function handler)
 Registers a function to be called when this node's address changes. The handler function should be of the form `void handler(unsigned int new_node_id)`. The new handler function replaces any previously registered function.
 
-### void set_node_address(unsigned int node_id, unsigned int hardware_id)
+### void set_node_address(HardwareId hardware_id, unsigned int node_id)
 This optional function sends a message informing another node that it must change address to the provided address.
