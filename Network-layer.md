@@ -50,10 +50,12 @@ Step 4: They should assign themselves this address, and send a "Address query re
 A nodeid can have multiple hardware addresses.  Only one hardware address is necessary for each node.
 If a node wants to statically assign an address, it SHOULD set the 7th bit of the nodeid.
 
-## 1 - Register Access
+## 1 - RAP - Register Access Protocol
 Unicast protocol 1 implements a register model for devices. Each device exposes a virtual register set of 2^16 8-bit registers, which can be accessed remotely to store and retrieve configuration and status information for the node.
 
-Multi-byte reads and writes are supported; a multi-byte operation starts at the specified address and reads or writes registers starting at that address and incrementing sequentially.
+Registers are divided up into pages of 256 bytes. Typically a node will implement or not implement registers at a page level, though this is not mandatory. Nonexistent registers should return 0x00 on reads, and nonexistent or read-only registers should ignore writes.
+
+Multi-byte reads and writes are supported; a multi-byte operation starts at the specified address and reads or writes registers starting at that address and incrementing sequentially. Reads and writes wrap the register address but do not increment the page number.
 
 Message ID subfield:
 
@@ -69,7 +71,7 @@ Message ID subfield:
 Message body:
 
     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-    |Register Address (16)          | Register Data (0-64)          
+    | Page (8)      | Register (8)  | Register Data (0-64)          
     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -77,13 +79,13 @@ Message body:
     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 ### W=0 R=0 - Register read
-Requests a register read from a node. Size is be set to the number of bytes to read, while register address is the starting address to read from. The register data field is omitted (0 bytes length) The receiving node must respond with a register data message.
+Requests a register read from a node. Size is be set to the number of bytes to read, while page and register address is the starting address to read from. The register data field is omitted (0 bytes length) The receiving node must respond with a register data message.
 
 ### W=0 R=1 - Register data
-Contains register data in response to a register read message. Size is the number of bytes in the register data section of the message body. Register address contains the start address of the register being read, while register data contains size bytes of data, starting at that address.
+Contains register data in response to a register read message. Size is the number of bytes in the register data section of the message body. Page and register address contains the start address of the register being read, while register data contains size bytes of data, starting at that address.
 
 ### W=1 R=0 - Register write
-Requests a register write to a node. Size is set to the number of bytes to write, while register address is the starting address to write to. The register data contains Size bytes of data to write, starting at the specified address.
+Requests a register write to a node. Size is set to the number of bytes to write, while page and register address is the starting address to write to. The register data contains Size bytes of data to write, starting at the specified address.
 
 ## xx - uCAN UDP - Datagrams
 
