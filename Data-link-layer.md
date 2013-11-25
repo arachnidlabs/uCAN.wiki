@@ -28,12 +28,12 @@ The PEN 0xFFFFFF is reserved in uCAN as a testing ID; nodes may use this PEN for
 The 29 bit extended message ID is broken into fields:
 
     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-    |Pri| Proto |B|Subfields                  |Sender         |
+    |Pri|B| Proto |Subfields                  |Sender         |
     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 * Pri: Priority (2 bits) 
-* Prot: Protocol ID (4 bits) 
 * B: Broadcast (1 bit)
+* Prot: Protocol ID (4 bits) 
 * Subfields (14 bits) 
 * Sender (8 bits)
 
