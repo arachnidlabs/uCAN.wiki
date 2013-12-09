@@ -57,7 +57,7 @@ Hardware IDs starting with 03/8 are reserved for Maxim Silicon Serial Number ICs
     | 0x03          | SSN                                                                                           |
     +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
-## 00:00:01/16: Microchip UID chip addresses
+## 00:00:01/24: Microchip UID chip addresses
 
 The range 00:00:01/16 is reserved for addresses provided by microchip unique ID chips in the UID family, such as 24AA02UID and 11AA02UID.
 
