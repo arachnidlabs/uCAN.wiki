@@ -53,9 +53,11 @@ If a node wants to statically assign an address, it SHOULD set the 7th bit of th
 ## 1 - RAP - Register Access Protocol
 Unicast protocol 1 implements a register model for devices. Each device exposes a virtual register set of 2^16 8-bit registers, which can be accessed remotely to store and retrieve configuration and status information for the node.
 
-Registers are divided up into pages of 256 bytes. Typically a node will implement or not implement registers at a page level, though this is not mandatory. Nonexistent registers should return 0x00 on reads, and nonexistent or read-only registers should ignore writes.
+Registers are divided up into pages of 256 bytes. Registers are implemented at the page level. Reads from pages that do not exist must return 0 bytes, regardless of the requested read length, and writes to pages that do not exist should be ignored. Within a page, a node may choose to implement a subset of registers; unimplemented registers should either ignore writes and return 0s, or act as uninterpreted memory locations. The choice of which is up to the implementer.
 
 Multi-byte reads and writes are supported; a multi-byte operation starts at the specified address and reads or writes registers starting at that address and incrementing sequentially. Reads and writes wrap the register address but do not increment the page number.
+
+Pages 0-15 are reserved for the correspondingly numbered unicast protocols (page 0 = YARP, page 1 = RAP, etc), while pages 16-31 are reserved for the correspondingly numbered multicast protocols (page 16 = events, etc).
 
 Message ID subfield:
 
