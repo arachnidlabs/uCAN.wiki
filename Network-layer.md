@@ -39,7 +39,7 @@ This is similar to the address query response, except that it assigns a nodeid t
 Implementations should ignore these messages.
 
 ### Address assignment procedure 
-Step 1: Implementations are encouraged, on startup to send an "Address Query" with their hardware address, and a broadcast recipient ID.  If they get an "Address Assignment" reply, they should use that address and goto step 4.
+Step 1: Implementations are encouraged, on startup to send an "Address Query" with their hardware address, and a broadcast recipient ID. The current node id and sender address of this query is 0xFF. If they get an "Address Assignment" reply, they should use that address and goto step 4. In this "Address Assignment" reply the sender address is set to their new node id.
  
 Step 2: If they don't get a response after at least 1000ms, then they should send a query for the last 7 bits of their hardware address.  If there is no reply after at least 1000ms, they should use that address and goto step 4.
  
